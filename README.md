@@ -21,7 +21,7 @@ HostBill için PayTR sanal POS entegrasyonu. Kredi kartı ile 3D Secure ve Non-3
 cp -r includes/ /path/to/hostbill/includes/
 ```
 
-2. HostBill admin panelinden **Settings → Modules → Payment Gateways** sayfasına gidin
+2. HostBill admin panelinden **Settings > Modules > Payment Gateways** sayfasına gidin
 3. **PayTR** modülünü aktif edin
 4. PayTR mağaza bilgilerinizi girin (Merchant ID, Key, Salt)
 
@@ -32,7 +32,7 @@ includes/
 ├── modules/
 │   └── Payment/
 │       └── paytr/
-│           ├── class.paytr.php              # Ana modül sınıfı
+│           ├── class.paytr.php                  # Ana modül sınıfı
 │           ├── admin/
 │           │   └── class.paytr_controller.php   # Admin controller (kart ailesi + iade)
 │           ├── user/
