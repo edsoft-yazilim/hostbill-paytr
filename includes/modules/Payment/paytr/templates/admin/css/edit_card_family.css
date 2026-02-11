@@ -1,0 +1,51 @@
+/**
+ * PayTR Admin - Edit Card Family Styles
+ * HostBill varsayilan stilleriyle uyumlu - sadece yapisal/layout stiller
+ */
+
+.paytr-edit-card-family {
+    padding: 15px;
+    max-width: 1200px;
+}
+
+.paytr-edit-card-family .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.paytr-edit-card-family .page-header h3 {
+    margin: 0;
+}
+
+.paytr-edit-card-family .required {
+    color: #e74c3c;
+}
+
+.paytr-edit-card-family #installment-rules-table th {
+    font-size: 12px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.paytr-edit-card-family #installment-rules-table td {
+    vertical-align: middle;
+    padding: 8px;
+}
+
+.paytr-edit-card-family #installment-rules-table input[type="number"] {
+    text-align: right;
+}
+
+.paytr-edit-card-family #installment-rules-table input[type="date"] {
+    font-size: 12px;
+}
+
+.paytr-edit-card-family .form-actions {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #eee;
+}

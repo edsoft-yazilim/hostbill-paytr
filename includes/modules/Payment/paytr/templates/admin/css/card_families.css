@@ -1,0 +1,48 @@
+/**
+ * PayTR Admin - Card Families List Styles
+ * HostBill varsayilan stilleriyle uyumlu - sadece yapisal/layout stiller
+ */
+
+.paytr-card-families {
+    padding: 15px;
+}
+
+.paytr-card-families .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.paytr-card-families .page-header h3 {
+    margin: 0;
+}
+
+.paytr-card-families .bin-prefixes {
+    font-size: 11px;
+    background: #ecf0f1;
+    padding: 3px 8px;
+    border-radius: 3px;
+    color: #7f8c8d;
+    display: inline-block;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.paytr-card-families .installment-rules-row td {
+    background: #fafafa;
+}
+
+.paytr-card-families .rule-badge {
+    display: inline-block;
+    background: #e8f4fc;
+    color: #2980b9;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    margin: 2px;
+}
