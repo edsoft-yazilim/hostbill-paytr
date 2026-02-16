@@ -298,26 +298,54 @@ class PayTR extends PaymentModule
 
     /**
      * Prepare user basket in JSON format
-     * PayTR requires: base64(json_encode([["name","price_string",qty], ...]))
+     * PayTR Direct API requires: htmlentities(json_encode([["name","price_string",qty], ...]))
      * Price must be TL string format (e.g. "434.67"), NOT kurus
      * @param float $amount Total amount (used for fallback)
-     * @return string Base64 encoded JSON
+     * @return string htmlentities encoded JSON
      */
     private function prepareUserBasket($amount = null)
     {
         $basketAmount = $amount ?? $this->amount;
+        $basket = [];
 
-        // Invoice::createInvoice() returns CreditReceipt which has no getItems()
-        // Use simple single-line basket format
-        $basket = [
-            [
-                'Fatura #' . $this->invoice_id,
-                number_format($basketAmount, 2, '.', ''),
-                1
-            ]
-        ];
+        try {
+            $invoice = Invoice::createInvoice($this->invoice_id);
+            $items = $invoice->getInvoiceItems();
 
-        return base64_encode(json_encode($basket, JSON_UNESCAPED_UNICODE));
+            if (!empty($items)) {
+                foreach ($items as $item) {
+                    $desc = isset($item['description']) ? $item['description'] : '';
+                    // "Hesap #XX " onekini kaldir
+                    $desc = preg_replace('/^Hesap\s*#\d+\s*/u', '', $desc);
+                    if (empty($desc)) {
+                        $desc = 'Fatura #' . $this->invoice_id;
+                    }
+                    $price = isset($item['amount']) ? (float)$item['amount'] : 0;
+                    $qty = isset($item['qty']) ? (int)$item['qty'] : 1;
+                    $basket[] = [
+                        $desc,
+                        number_format($price, 2, '.', ''),
+                        $qty
+                    ];
+                }
+            }
+        } catch (\Throwable $e) {
+            // getInvoiceItems basarisiz olursa fallback
+        }
+
+        // Kalem bulunamazsa fallback
+        if (empty($basket)) {
+            $basket = [
+                [
+                    'Fatura #' . $this->invoice_id,
+                    number_format($basketAmount, 2, '.', ''),
+                    1
+                ]
+            ];
+        }
+
+        // Direct API: htmlentities(json_encode(...))
+        return htmlentities(json_encode($basket, JSON_UNESCAPED_UNICODE));
     }
 
     /**
@@ -2974,9 +3002,10 @@ HTML;
         }
 
         // Generate token
-        // PayTR Direkt API: payment_amount kuruş (integer) formatında olmalı, örn. 47003
+        // PayTR Direkt API: payment_amount TL (decimal) formatında olmalı, örn. "435.65"
         // Hash ve POST'ta aynı değer kullanılır
-        $payment_amount_kurus = (int)round($final_amount * 100);
+        // NOT: iFrame API kuruş (integer) kullanır, ancak Direct API TL (double) bekler!
+        $payment_amount = number_format($final_amount, 2, '.', '');
 
         // Determine installment_count for hash and POST
         // Tek çekim için "0", taksitli ödeme için taksit sayısı
@@ -2996,7 +3025,7 @@ HTML;
             'user_ip' => (string)trim($user_ip),
             'merchant_oid' => (string)trim($merchant_oid),
             'email' => (string)trim($email),
-            'payment_amount' => (string)$payment_amount_kurus,
+            'payment_amount' => (string)$payment_amount,
             'payment_type' => $payment_type,
             'installment_count' => $installment_count_for_post,
             'currency' => (string)trim($currency),
@@ -3029,7 +3058,7 @@ HTML;
             'merchant_oid' => (string)trim($merchant_oid),
             'email' => (string)trim($email),
             'payment_type' => $payment_type,
-            'payment_amount' => (string)$payment_amount_kurus,
+            'payment_amount' => (string)$payment_amount,
             'currency' => (string)trim($currency),
             'test_mode' => (string)$test_mode,
             'non_3d' => (string)$non_3d,
